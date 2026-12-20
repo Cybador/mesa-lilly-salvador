@@ -108,6 +108,76 @@ main.dragging{cursor:grabbing;user-select:none}
 .pager button:disabled{opacity:.3;cursor:default}
 .pager button svg{width:22px;height:22px}
 .pager span{font:.9em M;color:#fff;min-width:52px;text-align:center}
+
+/* ===== Páginas de apoyo: cada tipo tiene su propia composición ===== */
+[data-r]{display:none}
+[data-r].show,[data-r].result{display:block}
+.slide{max-width:min(1000px,94vw)}
+.slide p{margin:.5em 0}
+.slide .note,.slide .result{font:.92em M;opacity:.92;margin-top:.9em}
+.slide .result{min-height:1.4em}
+.slide .reveal{margin-top:.8em;padding:12px 16px;border-radius:14px;background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff33;animation:glideIn .5s cubic-bezier(.2,.8,.2,1) both}
+
+/* split: dos columnas con gran contraste */
+.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.split-grid .answer{min-height:150px;display:block;text-align:left;padding:18px}
+.split-grid .answer b{display:block;font:1.25em D;margin-bottom:.35em}
+.split-grid .answer[aria-pressed=true]{background:#ffffff2e;box-shadow:inset 0 2px 0 #fff,0 14px 30px #4a040070;transform:translateY(-4px) scale(1.02)}
+
+/* semáforo: tres luces que se encienden */
+.lights{display:flex;gap:18px;justify-content:center;margin:18px 0 6px}
+.light{width:84px;height:84px;border-radius:50%;border:0;cursor:pointer;opacity:.45;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .3s,box-shadow .3s}
+.light.verde{background:radial-gradient(circle at 35% 30%,#a9f5c1,#1f9d55)}
+.light.ambar{background:radial-gradient(circle at 35% 30%,#ffe89a,#d98e04)}
+.light.rojo{background:radial-gradient(circle at 35% 30%,#ffb3a8,#c4161c)}
+.light.on{opacity:1;transform:scale(1.14);box-shadow:0 0 0 8px #ffffff26,0 0 40px #ffffff88}
+
+/* tarjetas que se voltean */
+.flipcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;perspective:900px}
+.fc{position:relative;height:210px;border:0;background:none;padding:0;cursor:pointer;color:#fff}
+.fc .in{position:absolute;inset:0;transition:transform .75s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.fc.flipped .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:center;text-align:left;box-shadow:inset 0 1px 0 #fff4,0 14px 28px #4a040066}
+.fc .f{background:linear-gradient(160deg,#ffffff24,#ffffff0a)}
+.fc .f b{font:1.2em D;margin-bottom:.4em}
+.fc .b{transform:rotateY(180deg);background:linear-gradient(160deg,#ffffff3a,#ffffff14);font:.98em M;line-height:1.4}
+.fc:hover .in{filter:drop-shadow(0 16px 20px #4a040080)}
+
+/* emparejar: chips y cubetas */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.match-grid .col{display:flex;flex-direction:column;gap:10px}
+.chip,.bucket{border:0;color:#fff;text-align:left;padding:14px 16px;border-radius:14px;background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff33,0 6px 14px #4a040040;cursor:pointer;font:.98em M;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s}
+.chip:hover,.bucket:hover{transform:translateX(6px)}
+.chip.on{background:#fff;color:#a00f08;transform:translateX(10px)}
+.bucket{background:#ffffff0f;border:2px dashed #ffffff66}
+.bucket.ok{background:#1f9d5566;border-style:solid;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+.bucket.no{background:#c4161c66;animation:shake .45s}
+@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* línea de tiempo */
+.tl{position:relative;display:flex;justify-content:space-between;margin:24px 0 10px;padding:0 6px}
+.tl:before{content:'';position:absolute;left:28px;right:28px;top:27px;height:4px;border-radius:4px;background:linear-gradient(90deg,#ffffff66,#fff)}
+.tn{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;color:#fff;cursor:pointer;font:.9em M}
+.tn b{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:1.3em D;background:#8a0f0a;box-shadow:0 8px 16px #4a040066,inset 0 2px 0 #ffffff55;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s}
+.tn:hover b{transform:scale(1.12)}
+.tn[aria-pressed=true] b{background:#fff;color:#a00f08;transform:scale(1.18)}
+
+/* escalera de estadios */
+.ladder{display:grid;gap:10px;margin-top:14px}
+.rung{border:0;color:#fff;text-align:left;padding:13px 18px;border-radius:14px;background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff33,0 6px 14px #4a040040;cursor:pointer;font:.98em M;transform:translateX(calc(var(--i)*18px));transition:transform .3s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
+.rung:hover{transform:translateX(calc(var(--i)*18px + 8px))}
+.rung[aria-pressed=true]{background:#fff;color:#a00f08;transform:translateX(calc(var(--i)*18px + 14px))}
+
+/* cita grande */
+.bigq{margin:14px 0 6px;font:800 clamp(26px,4vw,44px)/1.15 D;padding-left:18px;border-left:6px solid #fff;animation:inDepth 1s cubic-bezier(.2,.8,.2,1) both}
+.slide .plain{font:1em M;color:#fff;background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+
+@media (max-width:840px){
+  .split-grid,.match-grid,.flipcards{grid-template-columns:1fr}
+  .fc{height:170px}
+  .tn span{font-size:.8em}
+}
 .answers>*:nth-child(2){animation-delay:.08s}.answers>*:nth-child(3){animation-delay:.16s}.answers>*:nth-child(4){animation-delay:.24s}
 main[data-view=logo] .splash img{animation:logoIn 1.4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes logoIn{from{opacity:0;transform:translateY(18px) scale(.92);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
@@ -137,7 +207,6 @@ const qs=['¿En qué momento del día sientes más hambre?','¿Qué sucede a tu 
 const pairs={'01':'¿En qué situaciones aparece el hambre y cuándo ocurre sin un detonante claro?','02':'¿Cómo cambió el hambre entre un episodio y el siguiente?','03':'¿Qué te gustaría contarme sobre el hambre en nuestra próxima consulta?','12':'¿Qué tenían en común los días en que volvió a ocurrir?','13':'¿Qué situación te gustaría comentar en la siguiente visita?','23':'Si vuelve a pasar, ¿qué te gustaría revisar en la siguiente consulta?'}
 
 // ===== Casos simulados (pacientes ficticios; respuestas simuladas) =====
-// clueFig: figura del mapa que se conecta con cada pista (razonamiento, no respuesta correcta)
 const CASES=[
   {name:'Hambre',
    intro:'«Siento hambre casi todo el tiempo»',
@@ -173,6 +242,82 @@ const CASES=[
 const C=()=>CASES[caseIdx]
 const kicker=()=>'Caso ficticio '+(caseIdx+1)+' de '+CASES.length+' · '+C().name
 
+// ===== Páginas de apoyo: cada una tiene su propia composición (no solo cambia el texto) =====
+// min: número de figuras colocadas necesario para que aparezca
+const SLIDES=[
+  {id:'split',kind:'split',min:2,title:'Vía y preferencia',body:()=>`
+    <p>Marta quiere tratarse sin agujas, pero no sabe si eso cambia su día a día.</p>
+    <div class="split-grid">
+      <button class="answer" data-g="split" data-v="oral" aria-pressed="false"><b>Oral</b><span>Se toma como pastilla. Algunas opciones piden condiciones específicas al tomarlas.</span></button>
+      <button class="answer" data-g="split" data-v="iny" aria-pressed="false"><b>Inyectable</b><span>Se aplica con un dispositivo. Puede haber molestia en el sitio y a algunas personas les cuestan las agujas.</span></button>
+    </div>
+    <p class="reveal" data-r="split" data-v="oral">Pregunta para Marta: ¿qué le costaría más, recordar la toma diaria o cuidar sus horarios?</p>
+    <p class="reveal" data-r="split" data-v="iny">Pregunta para Marta: ¿qué le ayudaría a sentirse cómoda con la aplicación?</p>
+    <p class="note">La preferencia depende de la vía, la frecuencia y la complejidad del régimen, no solo de la vía.</p>`},
+  {id:'semaforo',kind:'semaforo',min:2,title:'Antes de decidir',body:()=>`
+    <p>Lucía tiene 52 años y pregunta por opciones durante su cambio de etapa. Revisa estos factores con ella.</p>
+    <div class="lights">
+      <button class="light verde" data-g="luz" data-v="verde" aria-pressed="false" aria-label="Verde"></button>
+      <button class="light ambar" data-g="luz" data-v="ambar" aria-pressed="false" aria-label="Ámbar"></button>
+      <button class="light rojo" data-g="luz" data-v="rojo" aria-pressed="false" aria-label="Rojo"></button>
+    </div>
+    <p class="reveal" data-r="luz" data-v="verde">Sin factores que compliquen la decisión. Aun así, conviene revisar las opciones con calma.</p>
+    <p class="reveal" data-r="luz" data-v="ambar">Hay factores a revisar, como antecedentes cardiovasculares, grasas altas en sangre o tabaquismo. Valorar con más detalle antes de decidir.</p>
+    <p class="reveal" data-r="luz" data-v="rojo">Hay factores que piden otra ruta. Consultar con el especialista antes de cualquier decisión.</p>`},
+  {id:'cards',kind:'cards',min:3,title:'Lo que escucha, el mecanismo y el primer paso',body:()=>`
+    <p>Elena come por señales, sobre todo de noche. Toca cada tarjeta.</p>
+    <div class="flipcards">
+      <button class="fc" data-flip aria-label="Lo que escucha"><span class="in"><span class="f"><b>Lo que escucha</b><span>«Como de noche, después de un día pesado».</span></span><span class="b">Patrón nocturno tras un conflicto o cansancio. Preguntar qué pasó antes de comer.</span></span></button>
+      <button class="fc" data-flip aria-label="Mecanismo probable"><span class="in"><span class="f"><b>Mecanismo probable</b><span>Recompensa y afecto</span></span><span class="b">Comer para bajar la tensión o buscar alivio, más que por hambre física.</span></span></button>
+      <button class="fc" data-flip aria-label="Primer paso"><span class="in"><span class="f"><b>Primer paso</b><span>Mapear el contexto</span></span><span class="b">Anotar hora, lugar y emoción de cada episodio antes de cambiar nada.</span></span></button>
+    </div>
+    <p class="note">La misma conducta puede tener mecanismos distintos. Por eso se pregunta antes de tratar.</p>`},
+  {id:'match',kind:'match',min:3,title:'Une síntoma y mecanismo',body:()=>`
+    <p>Toca un síntoma y después el mecanismo que crees que le corresponde.</p>
+    <div class="match-grid">
+      <div class="col">
+        <button class="chip" data-m="chip" data-v="a">Come por señales, sobre todo de noche</button>
+        <button class="chip" data-m="chip" data-v="b">Tensión y preocupación constante</button>
+        <button class="chip" data-m="chip" data-v="c">Olvidos y poca organización</button>
+      </div>
+      <div class="col">
+        <button class="bucket" data-m="bucket" data-v="a" data-msg="Coincide: la búsqueda de alivio o recompensa dirige la conducta.">Recompensa</button>
+        <button class="bucket" data-m="bucket" data-v="b" data-msg="Coincide: la ansiedad anticipatoria activa la conducta.">Afecto y estrés</button>
+        <button class="bucket" data-m="bucket" data-v="c" data-msg="Coincide: la carga mental y el sueño afectan la organización.">Carga ejecutiva y sueño</button>
+      </div>
+    </div>
+    <p class="result" data-r="match" aria-live="polite">Elige un síntoma para empezar.</p>`},
+  {id:'timeline',kind:'timeline',min:3,title:'La ruta de la consulta',body:()=>`
+    <div class="tl">
+      <button class="tn" data-g="fase" data-v="1" aria-pressed="false"><b>1</b><span>Escuchar</span></button>
+      <button class="tn" data-g="fase" data-v="2" aria-pressed="false"><b>2</b><span>Ubicar</span></button>
+      <button class="tn" data-g="fase" data-v="3" aria-pressed="false"><b>3</b><span>Actuar</span></button>
+      <button class="tn" data-g="fase" data-v="4" aria-pressed="false"><b>4</b><span>Revisar</span></button>
+    </div>
+    <p class="reveal show" data-r="fase" data-v="1">Preguntas abiertas sobre cuándo y cómo aparece el síntoma. Toca cada paso.</p>
+    <p class="reveal" data-r="fase" data-v="2">Revisar qué mecanismo es más probable y qué escalas pueden ayudar a tamizar, sin reemplazar la entrevista.</p>
+    <p class="reveal" data-r="fase" data-v="3">Elegir un primer paso concreto, sin cambiar todo a la vez.</p>
+    <p class="reveal" data-r="fase" data-v="4">Acordar cuándo volver a valorar y qué mirar entonces.</p>`},
+  {id:'stage',kind:'stage',min:4,title:'Estadios del riesgo',body:()=>`
+    <p>Ricardo tiene 48 años y nunca se había hecho estudios de hígado o riñón. Toca cada estadio.</p>
+    <div class="ladder">
+      <button class="rung" style="--i:0" data-g="estadio" data-v="1" aria-pressed="false">1 · Adiposidad sin otras alteraciones metabólicas</button>
+      <button class="rung" style="--i:1" data-g="estadio" data-v="2" aria-pressed="false">2 · Adiposidad con factores de riesgo, sin daño de órgano</button>
+      <button class="rung" style="--i:2" data-g="estadio" data-v="3" aria-pressed="false">3 · Alteraciones metabólicas ya establecidas</button>
+      <button class="rung" style="--i:3" data-g="estadio" data-v="4" aria-pressed="false">4 · Daño subclínico en riñón, corazón o hígado</button>
+      <button class="rung" style="--i:4" data-g="estadio" data-v="5" aria-pressed="false">5 · Daño clínico ya establecido en uno o más órganos</button>
+    </div>
+    <p class="reveal show" data-r="estadio" data-v="1">Detectar a tiempo cambia la trayectoria. Cada órgano tiene una etapa silenciosa antes de la enfermedad.</p>
+    <p class="reveal" data-r="estadio" data-v="2">Aquí conviene preguntar por la presión, el azúcar y el colesterol antes de decidir el siguiente paso.</p>
+    <p class="reveal" data-r="estadio" data-v="3">Las metas de peso y de control se personalizan según el órgano en riesgo.</p>
+    <p class="reveal" data-r="estadio" data-v="4">El daño puede ser silencioso: solo se detecta con estudios. Coordinar con el especialista.</p>
+    <p class="reveal" data-r="estadio" data-v="5">La prioridad cambia: proteger el órgano afectado y sostener el seguimiento.</p>`},
+  {id:'quote',kind:'quote',min:2,title:'Lo que dice la paciente',body:()=>`
+    <blockquote class="bigq">«No quiero que me digan que no quiero. Quiero entender por qué me cuesta».</blockquote>
+    <p class="reveal show" data-r="q" data-v="1">Antes de explicar un tratamiento, conviene preguntar qué está pasando en su día.</p>
+    <button class="plain" data-g="q" data-v="1" aria-pressed="false">Escuchar lo que sigue →</button>`}
+]
+
 // ===== Geometría =====
 const POS=[[15,20],[85,20],[15,74],[85,74]], POS_M=[[23,11],[77,11],[23,84],[77,84]]
 const SPRITE=[[28.9,18.3],[71.7,18.3],[28.6,76.5],[71.7,76.5]]
@@ -183,8 +328,9 @@ const ENTER=['zoom','left','up','depth','tilt']
 
 // ===== Estado =====
 let view='logo', active=[null,null,null,null]
-let seen={q:[0,0,0,0],pair:{},cases:[0,0,0],synth:false}
+let seen={q:[0,0,0,0],pair:{},cases:[0,0,0],slides:{},synth:false}
 let lastFig=null, focusFig=0, focusPair=[0,1], hint=-1, answer=-1, caseIdx=0
+let slideId=null, lastKind=null
 let auto=false, running=false, elapsed=0, last=0, stage=-1, justPlaced=false
 let cd=0, cdT=null, idleT=null, resetT=null, splashT=null
 let hist=[], hpos=-1, restoring=false   // historial de páginas (‹ ›, flechas y deslizar)
@@ -210,8 +356,16 @@ function place(punto, elemento, colocado){
   justPlaced=true; view='map'; startCountdown(); render(); activity()
 }
 
+// Elige la siguiente página de apoyo según cuántas figuras hay, evitando repetir el tipo anterior
+function pickSlide(){
+  const n=count()
+  const cand=SLIDES.filter(s=>!seen.slides[s.id]&&s.min<=n)
+  if(!cand.length) return null
+  return cand.find(s=>s.kind!==lastKind)||cand[0]
+}
+
 // ===== Capas que se desbloquean =====
-// 1 figura = pregunta; 2 = conexión; 3 = caso; 4 = síntesis. Siempre opcional.
+// 1 figura = pregunta; 2 y más = página de apoyo; 3 = caso; 4 = síntesis. Siempre opcional.
 function nextLayer(){
   const fs=figs(); if(!fs.length) return null
   if(lastFig!=null&&placed(lastFig)&&!seen.q[lastFig]) return {act:'open'+lastFig,label:'Abrir pregunta'}
@@ -219,6 +373,8 @@ function nextLayer(){
     const o=fs.find(f=>f!==lastFig&&!seen.pair[pairKey(f,lastFig)])
     if(o!=null) return {act:'pair'+pairKey(o,lastFig),label:'Ver conexión'}
   }
+  const sl=pickSlide()
+  if(sl) return {act:'slide'+sl.id,label:'Ver la siguiente página'}
   if(fs.length>=3&&nextCase()>=0) return {act:'caseintro',label:seen.cases.some(Boolean)?'Siguiente caso':'Explorar el caso'}
   if(fs.length===4&&seen.cases.some(Boolean)&&!seen.synth) return {act:'synth',label:'Ver síntesis'}
   return null
@@ -251,8 +407,8 @@ function restart(){ $('idle').close(); clearTimeout(resetT); splash() }
 // ===== Estados =====
 function resetState(){
   stopCountdown(); active=[null,null,null,null]
-  seen={q:[0,0,0,0],pair:{},cases:[0,0,0],synth:false}
-  lastFig=null; hint=-1; answer=-1; caseIdx=0
+  seen={q:[0,0,0,0],pair:{},cases:[0,0,0],slides:{},synth:false}
+  lastFig=null; hint=-1; answer=-1; caseIdx=0; slideId=null; lastKind=null
   hist=[]; hpos=-1
 }
 function resetTable(){ resetState(); view='map'; render() }
@@ -264,10 +420,14 @@ function splashEnd(){ if(view==='logo'){ view='map'; render() } }
 function takeover(){ auto=running=false; stage=-1; resetTable() }
 function openQ(f){ focusFig=f; seen.q[f]=1; view='question'; render() }
 function openPair(a,b){ const x=Math.min(a,b), y=Math.max(a,b); focusPair=[x,y]; seen.pair[pairKey(x,y)]=1; view='pair'; render() }
+function openSlide(id){
+  const s=SLIDES.find(x=>x.id===id); if(!s) return
+  slideId=id; seen.slides[id]=1; lastKind=s.kind; view='slide'; render()
+}
 
 // ===== Historial de páginas =====
 function snap(){
-  return {view,active:[...active],lastFig,focusFig,focusPair:[...focusPair],hint,answer,caseIdx,seen:JSON.parse(JSON.stringify(seen))}
+  return {view,active:[...active],lastFig,focusFig,focusPair:[...focusPair],hint,answer,caseIdx,slideId,seen:JSON.parse(JSON.stringify(seen))}
 }
 function remember(){
   if(view==='logo'||auto) return
@@ -278,7 +438,7 @@ function remember(){
 function restore(i){
   const s=hist[i]; restoring=true; stopCountdown(); hpos=i
   view=s.view; active=[...s.active]; lastFig=s.lastFig; focusFig=s.focusFig; focusPair=[...s.focusPair]
-  hint=s.hint; answer=s.answer; caseIdx=s.caseIdx; seen=JSON.parse(JSON.stringify(s.seen)); justPlaced=false
+  hint=s.hint; answer=s.answer; caseIdx=s.caseIdx; slideId=s.slideId; seen=JSON.parse(JSON.stringify(s.seen)); justPlaced=false
   render(); restoring=false
 }
 function pagerHTML(){
@@ -332,11 +492,18 @@ function quizHTML(){
   const c=C()
   return '<div class="content"><div class="k">'+kicker()+'</div><h2>¿Qué explorarías primero?</h2><div class="answers">'+c.choices.map((l,i)=>btn('ans'+i,'<b>'+'ABC'[i]+'</b>'+l+arrow,'answer')).join('')+'</div><div class="actions">'+btn('clues','Volver a las pistas')+'</div><small>Contenido ilustrativo pendiente de revisión médica.</small></div>'
 }
+function slideHTML(){
+  const s=SLIDES.find(x=>x.id===slideId)||SLIDES[0]
+  const n=SLIDES.indexOf(s)+1, nx=nextLayer()
+  return '<div class="content slide '+s.kind+'"><div class="k">Material de apoyo · '+n+' de '+SLIDES.length+'</div><h2>'+s.title+'</h2>'+s.body()
+    +'<div class="actions">'+(nx?go(nx.act,nx.label):'')+btn('map','Volver al mapa')+'</div><small>Contenido ilustrativo, inspirado en la Guía práctica de Lilly. Pendiente de revisión médica.</small></div>'
+}
 const VIEWS={
   logo:()=>'<div class="splash" data-a="skip"><img src="'+$('logo').src+'" alt="Lilly"></div>',
   map:mapHTML,
   question:()=>panel(names[focusFig],qs[focusFig],'<p>Explora esta pregunta con un paciente ficticio que describe hambre persistente.</p>',go('map','Volver al mapa'),'<small>Contenido ilustrativo pendiente de revisión médica.</small>'),
   pair:()=>panel(names[focusPair[0]]+' + '+names[focusPair[1]],pairs[pairKey(focusPair[0],focusPair[1])],'<p>Explora esta pregunta con un paciente ficticio que describe hambre persistente.</p>',go('map','Volver al mapa'),'<small>Ejercicio educativo inspirado en la Guía práctica de Lilly, pp. 2 y 3.</small>'),
+  slide:slideHTML,
   caseintro:()=>panel(kicker(),C().intro,'<p>'+C().quote+'</p>',go('clues','Ver las pistas')+btn('map','Volver al mapa'),'<small>Contenido ilustrativo pendiente de revisión médica.</small>'),
   clues:cluesHTML,
   quiz:quizHTML,
@@ -354,7 +521,7 @@ function render(){
   main.dataset.view=view
   main.dataset.enter=ENTER[Math.max(0,hpos)%ENTER.length]
   // Foto de fondo por pantalla, igual que el demo de Danky
-  const PHOTO={map:'piece',question:'hand',pair:'hand',caseintro:'doctor',clues:'piece',quiz:'doctor',feedback:'hand',synth:'stand'}
+  const PHOTO={map:'piece',question:'hand',pair:'hand',slide:'stand',caseintro:'doctor',clues:'piece',quiz:'doctor',feedback:'hand',synth:'stand'}
   main.style.setProperty('--photo','var(--'+(PHOTO[view]||'piece')+')')
   document.body.classList.toggle('splash',view==='logo')
   document.body.classList.toggle('playing',auto)
@@ -363,6 +530,32 @@ function render(){
   const pg=(view!=='logo'&&!auto)?pagerHTML():''
   tools.innerHTML=view==='logo'?fsBtn:(auto?btn('exit','Salir')+fsBtn:pg+(view==='map'?'':btn('map','Ver mapa'))+btn('reset','Terminar')+fsBtn)
   main.innerHTML=VIEWS[view]()
+}
+
+// ===== Interacción dentro de las páginas de apoyo (sin cambiar de página) =====
+function slideTap(t){
+  const root=t.closest('.slide'); if(!root) return
+  if(t.dataset.flip!==undefined){ t.classList.toggle('flipped'); return }
+  if(t.dataset.g){
+    const g=t.dataset.g, v=t.dataset.v
+    root.querySelectorAll('[data-g="'+g+'"]').forEach(x=>{ const on=x===t; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on) })
+    root.querySelectorAll('[data-r="'+g+'"]').forEach(x=>x.classList.toggle('show',x.dataset.v===v))
+    return
+  }
+  if(t.dataset.m==='chip'){
+    root.querySelectorAll('[data-m="chip"]').forEach(x=>x.classList.toggle('on',x===t))
+    root.dataset.sel=t.dataset.v
+    const r=root.querySelector('[data-r="match"]'); if(r) r.textContent='Ahora elige el mecanismo.'
+    return
+  }
+  if(t.dataset.m==='bucket'){
+    const sel=root.dataset.sel, r=root.querySelector('[data-r="match"]')
+    if(!sel){ if(r) r.textContent='Primero elige un síntoma.'; return }
+    const ok=sel===t.dataset.v
+    t.classList.remove('ok','no'); void t.offsetWidth; t.classList.add(ok?'ok':'no')
+    if(r) r.textContent=ok?t.dataset.msg:'No coincide del todo. Piensa qué cambia en la historia de esa persona.'
+    return
+  }
 }
 
 // ===== Navegación (clics) =====
@@ -378,6 +571,7 @@ function navigate(a){
   if(a==='demo') return startDemo()
   if(a==='reset') return resetTable()
   if(a==='map'){ view='map'; return render() }
+  if(a.startsWith('slide')) return openSlide(a.slice(5))
   if(a==='caseintro'){
     const c=nextCase()
     if(c<0){ seen.synth=true; view='synth'; return render() }
@@ -391,9 +585,14 @@ function navigate(a){
   if(a.startsWith('hint')){ hint=+a.slice(4); view='clues'; return render() }
   if(a.startsWith('ans')){ answer=+a.slice(3); seen.cases[caseIdx]=1; view='feedback'; return render() }
 }
-document.addEventListener('click',e=>{ if(justDragged) return; const el=e.target.closest('[data-a]'); if(el) navigate(el.dataset.a) })
+document.addEventListener('click',e=>{
+  if(justDragged) return
+  const sl=e.target.closest('[data-g],[data-flip],[data-m]')
+  if(sl&&sl.closest('.slide')){ if(!auto) slideTap(sl); return }
+  const el=e.target.closest('[data-a]'); if(el) navigate(el.dataset.a)
+})
 
-// Deslizar horizontal con el dedo: la página sigue la mano y al soltar cambia o regresa
+// Deslizar con el dedo: la página sigue la mano y al soltar cambia o regresa
 let sw=null, justDragged=false
 document.addEventListener('pointerdown',e=>{ sw={x:e.clientX,y:e.clientY,dx:0,drag:false}; activity() })
 document.addEventListener('pointermove',e=>{
@@ -419,7 +618,7 @@ function endSwipe(e){
   if(!auto&&view!=='logo'&&Math.abs(dx)>90) navigate(dx<0?'pgnext':'pgprev')
 }
 document.addEventListener('pointerup',endSwipe)
-document.addEventListener('pointercancel',e=>{ if(sw&&sw.drag){ main.classList.remove('dragging'); main.style.removeProperty('--dx') } sw=null })
+document.addEventListener('pointercancel',()=>{ if(sw&&sw.drag){ main.classList.remove('dragging'); main.style.removeProperty('--dx') } sw=null })
 
 document.addEventListener('keydown',e=>{
   activity()
