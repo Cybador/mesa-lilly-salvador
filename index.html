@@ -81,6 +81,28 @@ main[data-view=map]:after{content:'';position:absolute;inset:-12%;z-index:-1;poi
 .content,.hub{animation:glideIn .75s cubic-bezier(.2,.8,.2,1) both}
 @keyframes glideIn{from{opacity:0;transform:translate3d(56px,0,0) scale(.97);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 .answers>*{animation:glideIn .6s cubic-bezier(.2,.8,.2,1) both}
+
+/* ===== Transiciones que rotan entre páginas (zoom, izquierda, arriba, profundidad, inclinada) ===== */
+main{perspective:1200px}
+main[data-enter=zoom] .content,main[data-enter=zoom] .hub{animation:inZoom .85s cubic-bezier(.2,.8,.2,1) both}
+main[data-enter=left] .content,main[data-enter=left] .hub{animation:inLeft .8s cubic-bezier(.2,.8,.2,1) both}
+main[data-enter=up] .content,main[data-enter=up] .hub{animation:inUp .8s cubic-bezier(.2,.8,.2,1) both}
+main[data-enter=depth] .content,main[data-enter=depth] .hub{animation:inDepth .9s cubic-bezier(.2,.8,.2,1) both}
+main[data-enter=tilt] .content,main[data-enter=tilt] .hub{animation:inTilt .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:0 50%}
+@keyframes inZoom{from{opacity:0;transform:scale(.5);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inLeft{from{opacity:0;transform:translate3d(120px,0,0);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inUp{from{opacity:0;transform:translate3d(0,90px,0) scale(.98)}to{opacity:1;transform:none}}
+@keyframes inDepth{from{opacity:0;transform:scale(1.35);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inTilt{from{opacity:0;transform:rotateY(-35deg) translate3d(70px,0,0)}to{opacity:1;transform:none}}
+
+/* ===== Paginación ‹ 2 / 5 › (también con flechas del teclado y deslizando) ===== */
+.pager{display:flex;align-items:center;gap:10px;background:#4a0405cc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:6px 8px;border-radius:999px;box-shadow:0 10px 24px #4a040066,inset 0 1px 0 #ffffff33}
+.pager button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s ease}
+.pager button:hover:not(:disabled){transform:scale(1.1);background:#ffffff33}
+.pager button:active:not(:disabled){transform:scale(.92)}
+.pager button:disabled{opacity:.3;cursor:default}
+.pager button svg{width:22px;height:22px}
+.pager span{font:.9em M;color:#fff;min-width:52px;text-align:center}
 .answers>*:nth-child(2){animation-delay:.08s}.answers>*:nth-child(3){animation-delay:.16s}.answers>*:nth-child(4){animation-delay:.24s}
 main[data-view=logo] .splash img{animation:logoIn 1.4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes logoIn{from{opacity:0;transform:translateY(18px) scale(.92);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
@@ -100,40 +122,74 @@ main[data-view=logo] .splash img{animation:logoIn 1.4s cubic-bezier(.2,.8,.2,1) 
 <script>
 const $=id=>document.getElementById(id), main=$('main'), tools=$('tools'), player=$('player')
 const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
-const arrow=icon('M4 12h16m-7-7 7 7-7 7'),play=icon('M6 4l13 8-13 8Z'),full=icon('M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5')
+const arrow=icon('M4 12h16m-7-7 7 7-7 7'),play=icon('M6 4l13 8-13 8Z'),full=icon('M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5'),chevL=icon('M15 6l-6 6 6 6'),chevR=icon('M9 6l6 6-6 6')
 const btn=(act,text,cl='plain')=>'<button data-a="'+act+'" class="'+cl+'">'+text+'</button>'
 const go=(act,text)=>btn(act,text+arrow,'cta')
 
-// ===== Contenido del demo de Danky (sin cambios) =====
+// ===== Contenido del demo de Danky (figuras, preguntas y pares) =====
 const names=['Hambre','Contexto','Recaídas','Seguimiento']
 const qs=['¿En qué momento del día sientes más hambre?','¿Qué sucede a tu alrededor cuando aparece el hambre?','¿Qué cambió la última vez que te volvió a pasar?','¿Qué te gustaría revisar en la próxima consulta?']
 const pairs={'01':'¿En qué situaciones aparece el hambre y cuándo ocurre sin un detonante claro?','02':'¿Cómo cambió el hambre entre un episodio y el siguiente?','03':'¿Qué te gustaría contarme sobre el hambre en nuestra próxima consulta?','12':'¿Qué tenían en común los días en que volvió a ocurrir?','13':'¿Qué situación te gustaría comentar en la siguiente visita?','23':'Si vuelve a pasar, ¿qué te gustaría revisar en la siguiente consulta?'}
-const clues=['Hambre persistente','Recaídas repetidas','Sin un detonante claro']
-const details=['«Siento hambre casi todo el tiempo, incluso cuando estoy ocupado».','«Me ha pasado varias veces. Por un tiempo mejora y luego vuelve».','«No identifico un lugar ni una situación que lo explique».']
-const choices=['Explorar cuándo aparece el hambre','Preguntar por el entorno','Revisar qué ha cambiado desde la última visita']
-const responses=['El paciente menciona hambre persistente. ¿Cómo varía esa sensación a lo largo del día?','El paciente aún no identifica un detonante. ¿Qué estaba ocurriendo la última vez que sintió hambre?','El paciente cuenta que los episodios se repiten. ¿Qué fue distinto entre una ocasión y otra?']
-const title=['El momento del día','El entorno','La evolución']
-// Cada pista se conecta con una figura del mapa (razonamiento, no respuesta correcta)
-const CLUE_FIG=[0,2,1]
+
+// ===== Casos simulados (pacientes ficticios; respuestas simuladas) =====
+// clueFig: figura del mapa que se conecta con cada pista (razonamiento, no respuesta correcta)
+const CASES=[
+  {name:'Hambre',
+   intro:'«Siento hambre casi todo el tiempo»',
+   quote:'«A veces mejora, pero vuelve a pasar. No sé qué lo provoca».',
+   clueFig:[0,2,1],
+   clues:['Hambre persistente','Recaídas repetidas','Sin un detonante claro'],
+   details:['«Siento hambre casi todo el tiempo, incluso cuando estoy ocupado».','«Me ha pasado varias veces. Por un tiempo mejora y luego vuelve».','«No identifico un lugar ni una situación que lo explique».'],
+   choices:['Explorar cuándo aparece el hambre','Preguntar por el entorno','Revisar qué ha cambiado desde la última visita'],
+   responses:['El paciente menciona hambre persistente. ¿Cómo varía esa sensación a lo largo del día?','El paciente aún no identifica un detonante. ¿Qué estaba ocurriendo la última vez que sintió hambre?','El paciente cuenta que los episodios se repiten. ¿Qué fue distinto entre una ocasión y otra?'],
+   titles:['El momento del día','El entorno','La evolución'],
+   synthQ:'¿Qué suele pasar justo antes de que aparezca el hambre?'},
+  {name:'Cansancio',
+   intro:'«Me despierto cansado aunque duermo toda la noche»',
+   quote:'«Duermo, pero no descanso, y se me nota en el trabajo».',
+   clueFig:[1,3,2],
+   clues:['Cansancio al despertar','Cambio reciente de horario','Dudas sobre la noche previa'],
+   details:['«Duermo unas siete horas, pero siento que no descanso».','«Hace dos meses cambió mi turno y casi no tengo horario fijo».','«Hay noches en que me cuesta dormir y no sé por qué».'],
+   choices:['Explorar cómo es un día típico','Preguntar por cambios recientes','Revisar qué hace antes de dormir'],
+   responses:['La paciente describe cansancio aunque duerme. ¿Cómo se ve su día desde que despierta?','El cambio de turno coincidió con el cansancio. ¿Qué otras cosas cambiaron en esa misma época?','No sabe qué lo provoca. ¿Qué hace durante la hora anterior a dormir?'],
+   titles:['El día completo','Lo que cambió','La hora antes de dormir'],
+   synthQ:'¿Qué cambió en su rutina antes de que empezara el cansancio?'},
+  {name:'Seguimiento',
+   intro:'«Anoto cosas en una libreta, pero no sé qué es lo importante»',
+   quote:'«Quiero llegar a la próxima consulta con lo que de verdad importa».',
+   clueFig:[3,0,2],
+   clues:['Notas sin orden','Fechas confusas','Dudas para la siguiente cita'],
+   details:['«Anoto todo, pero no pongo fechas, así que no sé cuándo empezó cada cosa».','«Tengo notas de lo que siento, pero mezclo síntomas con preguntas».','«Quiero preguntar varias cosas, pero se me olvidan en la consulta».'],
+   choices:['Ordenar las notas por fecha','Separar síntomas de preguntas','Preparar preguntas para la consulta'],
+   responses:['La paciente anota síntomas sin fecha. ¿Qué le ayudaría a ubicar cuándo empezó cada uno?','Sus notas mezclan síntomas y preguntas. ¿Qué cambiaría si las separara en dos listas?','La paciente quiere llegar preparada. ¿Qué pregunta le gustaría llevar a la consulta?'],
+   titles:['La cronología','Lo que siente y lo que pregunta','La próxima consulta'],
+   synthQ:'¿Qué le ayudaría a recordar lo más importante en la próxima consulta?'}
+]
+const C=()=>CASES[caseIdx]
+const kicker=()=>'Caso ficticio '+(caseIdx+1)+' de '+CASES.length+' · '+C().name
 
 // ===== Geometría =====
 const POS=[[15,20],[85,20],[15,74],[85,74]], POS_M=[[23,11],[77,11],[23,84],[77,84]]
 const SPRITE=[[28.9,18.3],[71.7,18.3],[28.6,76.5],[71.7,76.5]]
 const portrait=matchMedia('(max-width:840px) and (orientation:portrait)')
 const pos=()=>portrait.matches?POS_M:POS
+// Transiciones que rotan entre páginas (no todas van a la derecha)
+const ENTER=['zoom','left','up','depth','tilt']
 
 // ===== Estado =====
 let view='logo', active=[null,null,null,null]
-let seen={q:[0,0,0,0],pair:{},case:false,synth:false}
-let lastFig=null, focusFig=0, focusPair=[0,1], hint=-1, answer=-1
+let seen={q:[0,0,0,0],pair:{},cases:[0,0,0],synth:false}
+let lastFig=null, focusFig=0, focusPair=[0,1], hint=-1, answer=-1, caseIdx=0
 let auto=false, running=false, elapsed=0, last=0, stage=-1, justPlaced=false
 let cd=0, cdT=null, idleT=null, resetT=null, splashT=null
+let hist=[], hpos=-1, restoring=false   // historial de páginas (‹ ›, flechas y deslizar)
 
 const on=p=>active[p]!=null
 const figs=()=>active.filter(x=>x!=null)
 const placed=f=>active.includes(f)
 const count=()=>figs().length
 const pairKey=(a,b)=>[a,b].sort().join('')
+const nextCase=()=>seen.cases.findIndex(x=>!x)
 
 // ===== Punto único de entrada =====
 // place(punto, elemento, colocado)
@@ -158,8 +214,8 @@ function nextLayer(){
     const o=fs.find(f=>f!==lastFig&&!seen.pair[pairKey(f,lastFig)])
     if(o!=null) return {act:'pair'+pairKey(o,lastFig),label:'Ver conexión'}
   }
-  if(fs.length>=3&&!seen.case) return {act:'caseintro',label:'Explorar el caso'}
-  if(fs.length===4&&seen.case&&!seen.synth) return {act:'synth',label:'Ver síntesis'}
+  if(fs.length>=3&&nextCase()>=0) return {act:'caseintro',label:seen.cases.some(Boolean)?'Siguiente caso':'Explorar el caso'}
+  if(fs.length===4&&seen.cases.some(Boolean)&&!seen.synth) return {act:'synth',label:'Ver síntesis'}
   return null
 }
 
@@ -190,8 +246,9 @@ function restart(){ $('idle').close(); clearTimeout(resetT); splash() }
 // ===== Estados =====
 function resetState(){
   stopCountdown(); active=[null,null,null,null]
-  seen={q:[0,0,0,0],pair:{},case:false,synth:false}
-  lastFig=null; hint=-1; answer=-1
+  seen={q:[0,0,0,0],pair:{},cases:[0,0,0],synth:false}
+  lastFig=null; hint=-1; answer=-1; caseIdx=0
+  hist=[]; hpos=-1
 }
 function resetTable(){ resetState(); view='map'; render() }
 function splash(){
@@ -202,6 +259,27 @@ function splashEnd(){ if(view==='logo'){ view='map'; render() } }
 function takeover(){ auto=running=false; stage=-1; resetTable() }
 function openQ(f){ focusFig=f; seen.q[f]=1; view='question'; render() }
 function openPair(a,b){ const x=Math.min(a,b), y=Math.max(a,b); focusPair=[x,y]; seen.pair[pairKey(x,y)]=1; view='pair'; render() }
+
+// ===== Historial de páginas =====
+function snap(){
+  return {view,active:[...active],lastFig,focusFig,focusPair:[...focusPair],hint,answer,caseIdx,seen:JSON.parse(JSON.stringify(seen))}
+}
+function remember(){
+  if(view==='logo'||auto) return
+  const s=snap(), cur=hist[hpos]
+  if(cur&&JSON.stringify(cur)===JSON.stringify(s)) return
+  hist.splice(hpos+1); hist.push(s); hpos=hist.length-1
+}
+function restore(i){
+  const s=hist[i]; restoring=true; stopCountdown(); hpos=i
+  view=s.view; active=[...s.active]; lastFig=s.lastFig; focusFig=s.focusFig; focusPair=[...s.focusPair]
+  hint=s.hint; answer=s.answer; caseIdx=s.caseIdx; seen=JSON.parse(JSON.stringify(s.seen)); justPlaced=false
+  render(); restoring=false
+}
+function pagerHTML(){
+  const back=hpos>0, fwd=hpos<hist.length-1
+  return '<div class="pager"><button data-a="pgprev" aria-label="Página anterior"'+(back?'':' disabled')+'>'+chevL+'</button><span>'+(hpos+1)+' / '+hist.length+'</span><button data-a="pgnext" aria-label="Página siguiente"'+(fwd?'':' disabled')+'>'+chevR+'</button></div>'
+}
 
 // ===== Vistas =====
 function panel(k,h,b,actions,extra=''){
@@ -237,29 +315,39 @@ function mapHTML(){
   return '<div class="field"><svg id="lines" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="white" stroke-opacity=".75">'+lines+'</svg>'+nodes+edges+'<div class="hub" aria-live="polite">'+hub+'</div></div><div class="bar">Toca un círculo o pulsa del 1 al 4 para colocar o retirar una figura. <button data-a="demo">Demo automática de 90 s</button></div>'
 }
 function cluesHTML(){
-  const list=clues.map((l,i)=>{
-    const f=CLUE_FIG[i], ok=placed(f)
+  const c=C()
+  const list=c.clues.map((l,i)=>{
+    const f=c.clueFig[i], ok=placed(f)
     const tag=ok?'Conectada con '+names[f]:'Coloca '+names[f]+' para conectarla'
     return btn('hint'+i,'<b>0'+(i+1)+'</b><span>'+l+'<span class="tag">'+tag+'</span></span>'+arrow,'answer '+(hint===i?'chosen':''))
   }).join('')
-  return '<div class="content"><div class="k">Caso ficticio</div><h2>Tres pistas en consulta</h2><div class="answers">'+list+'</div><p aria-live="polite">'+(hint<0?'Toca una pista para leer lo que cuenta el paciente.':details[hint])+'</p><div class="actions">'+go('quiz','Elegir una pregunta')+btn('map','Volver al mapa')+'</div></div>'
+  return '<div class="content"><div class="k">'+kicker()+'</div><h2>Tres pistas en consulta</h2><div class="answers">'+list+'</div><p aria-live="polite">'+(hint<0?'Toca una pista para leer lo que cuenta el paciente.':c.details[hint])+'</p><div class="actions">'+go('quiz','Elegir una pregunta')+btn('map','Volver al mapa')+'</div><small>Contenido ilustrativo pendiente de revisión médica.</small></div>'
 }
 function quizHTML(){
-  return '<div class="content"><div class="k">Caso ficticio</div><h2>¿Qué explorarías primero?</h2><div class="answers">'+choices.map((l,i)=>btn('ans'+i,'<b>'+'ABC'[i]+'</b>'+l+arrow,'answer')).join('')+'</div><div class="actions">'+btn('clues','Volver a las pistas')+'</div></div>'
+  const c=C()
+  return '<div class="content"><div class="k">'+kicker()+'</div><h2>¿Qué explorarías primero?</h2><div class="answers">'+c.choices.map((l,i)=>btn('ans'+i,'<b>'+'ABC'[i]+'</b>'+l+arrow,'answer')).join('')+'</div><div class="actions">'+btn('clues','Volver a las pistas')+'</div><small>Contenido ilustrativo pendiente de revisión médica.</small></div>'
 }
 const VIEWS={
   logo:()=>'<div class="splash" data-a="skip"><img src="'+$('logo').src+'" alt="Lilly"></div>',
   map:mapHTML,
   question:()=>panel(names[focusFig],qs[focusFig],'<p>Explora esta pregunta con un paciente ficticio que describe hambre persistente.</p>',go('map','Volver al mapa'),'<small>Contenido ilustrativo pendiente de revisión médica.</small>'),
   pair:()=>panel(names[focusPair[0]]+' + '+names[focusPair[1]],pairs[pairKey(focusPair[0],focusPair[1])],'<p>Explora esta pregunta con un paciente ficticio que describe hambre persistente.</p>',go('map','Volver al mapa'),'<small>Ejercicio educativo inspirado en la Guía práctica de Lilly, pp. 2 y 3.</small>'),
-  caseintro:()=>panel('Caso ficticio','«Siento hambre casi todo el tiempo»','<p>«A veces mejora, pero vuelve a pasar. No sé qué lo provoca».</p>',go('clues','Ver las pistas')+btn('map','Volver al mapa'),'<small>Contenido ilustrativo pendiente de revisión médica.</small>'),
+  caseintro:()=>panel(kicker(),C().intro,'<p>'+C().quote+'</p>',go('clues','Ver las pistas')+btn('map','Volver al mapa'),'<small>Contenido ilustrativo pendiente de revisión médica.</small>'),
   clues:cluesHTML,
   quiz:quizHTML,
-  feedback:()=>{ const x=answer<0?0:answer; return panel('Tu elección',title[x],'<p>'+responses[x]+'</p>',go('map','Volver al mapa')+btn('quiz','Probar otra opción')+(count()===4?go('synth','Ver síntesis'):''),'<small>Este ejercicio no establece un diagnóstico.</small>') },
-  synth:()=>{ const list=new Intl.ListFormat('es').format(figs().map(f=>names[f].toLowerCase())); return panel('Para la próxima consulta','«¿Qué suele pasar justo antes de que aparezca el hambre?»','<p>Tu recorrido incluyó '+(list||'ninguna figura')+'. Puedes retomar esa pregunta con el paciente.</p>',go('reset','Terminar')+btn('map','Volver al mapa'),'<small>La mesa no guarda datos personales.</small>') }
+  feedback:()=>{
+    const c=C(), x=answer<0?0:answer
+    return panel('Tu elección · '+c.name,c.titles[x],'<p>'+c.responses[x]+'</p>',go('map','Volver al mapa')+btn('quiz','Probar otra opción')+(nextCase()>=0?go('caseintro','Siguiente caso'):'')+(count()===4&&seen.cases.some(Boolean)?go('synth','Ver síntesis'):''),'<small>Este ejercicio no establece un diagnóstico. Pendiente de revisión médica.</small>')
+  },
+  synth:()=>{
+    const list=new Intl.ListFormat('es').format(figs().map(f=>names[f].toLowerCase()))
+    return panel('Para la próxima consulta','«'+C().synthQ+'»','<p>Tu recorrido incluyó '+(list||'ninguna figura')+'. Puedes retomar esa pregunta con el paciente.</p>',go('reset','Terminar')+btn('map','Volver al mapa'),'<small>La mesa no guarda datos personales.</small>')
+  }
 }
 function render(){
+  if(!restoring) remember()
   main.dataset.view=view
+  main.dataset.enter=ENTER[Math.max(0,hpos)%ENTER.length]
   // Foto de fondo por pantalla, igual que el demo de Danky
   const PHOTO={map:'piece',question:'hand',pair:'hand',caseintro:'doctor',clues:'piece',quiz:'doctor',feedback:'hand',synth:'stand'}
   main.style.setProperty('--photo','var(--'+(PHOTO[view]||'piece')+')')
@@ -267,13 +355,16 @@ function render(){
   document.body.classList.toggle('playing',auto)
   player.hidden=!auto
   const fsBtn=document.fullscreenEnabled?'<button data-a="full" class="icon" aria-label="Pantalla completa">'+full+'</button>':''
-  tools.innerHTML=view==='logo'?fsBtn:(auto?btn('exit','Salir')+fsBtn:(view==='map'?'':btn('map','Ver mapa'))+btn('reset','Terminar')+fsBtn)
+  const pg=(view!=='logo'&&!auto)?pagerHTML():''
+  tools.innerHTML=view==='logo'?fsBtn:(auto?btn('exit','Salir')+fsBtn:pg+(view==='map'?'':btn('map','Ver mapa'))+btn('reset','Terminar')+fsBtn)
   main.innerHTML=VIEWS[view]()
 }
 
 // ===== Navegación (clics) =====
 function navigate(a){
   if(a==='full'){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); return }
+  if(a==='pgprev'){ if(!auto&&hpos>0) restore(hpos-1); return }
+  if(a==='pgnext'){ if(!auto&&hpos<hist.length-1) restore(hpos+1); return }
   if(a==='skip'){ if(view==='logo') splashEnd(); return }
   if(a==='exit'){ takeover(); return }
   if(auto) takeover()
@@ -282,21 +373,38 @@ function navigate(a){
   if(a==='demo') return startDemo()
   if(a==='reset') return resetTable()
   if(a==='map'){ view='map'; return render() }
-  if(a==='caseintro'){ view='caseintro'; return render() }
+  if(a==='caseintro'){
+    const c=nextCase()
+    if(c<0){ seen.synth=true; view='synth'; return render() }
+    caseIdx=c; view='caseintro'; return render()
+  }
   if(a==='clues'){ view='clues'; return render() }
   if(a==='quiz'){ view='quiz'; return render() }
   if(a==='synth'){ seen.synth=true; view='synth'; return render() }
   if(a.startsWith('open')) return openQ(+a.slice(4))
   if(a.startsWith('pair')){ const k=a.slice(4); return openPair(+k[0],+k[1]) }
   if(a.startsWith('hint')){ hint=+a.slice(4); view='clues'; return render() }
-  if(a.startsWith('ans')){ answer=+a.slice(3); seen.case=true; view='feedback'; return render() }
+  if(a.startsWith('ans')){ answer=+a.slice(3); seen.cases[caseIdx]=1; view='feedback'; return render() }
 }
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-a]'); if(el) navigate(el.dataset.a) })
-document.addEventListener('pointerdown',activity)
+
+// Deslizar horizontal = página siguiente / anterior
+let sw=null
+document.addEventListener('pointerdown',e=>{ sw={x:e.clientX,y:e.clientY}; activity() })
+document.addEventListener('pointercancel',()=>{ sw=null })
+document.addEventListener('pointerup',e=>{
+  if(!sw) return
+  const dx=e.clientX-sw.x, dy=e.clientY-sw.y; sw=null
+  if(auto||view==='logo'||$('idle').open) return
+  if(Math.abs(dx)>70&&Math.abs(dy)<50) navigate(dx<0?'pgnext':'pgprev')
+})
+
 document.addEventListener('keydown',e=>{
   activity()
   if($('idle').open||e.repeat) return
   if(e.key==='Escape'&&!document.fullscreenElement&&view!=='logo'){ resetTable(); return }
+  if(e.key==='ArrowLeft'&&!auto&&view!=='logo'){ navigate('pgprev'); return }
+  if(e.key==='ArrowRight'&&!auto&&view!=='logo'){ navigate('pgnext'); return }
   if(/^[1-4]$/.test(e.key)&&view==='map'&&!auto){ const p=Number(e.key)-1; place(p,p,!on(p)) }
   if(e.code==='Space'&&auto&&e.target.tagName!=='BUTTON'){ e.preventDefault(); $('pause').click() }
 })
@@ -322,6 +430,7 @@ function applyStage([t,v,L,x={}]){
   active=[0,1,2,3].map(p=>L.includes(p)?p:null)
   lastFig=L.length?L[L.length-1]:null
   view=v; hint=x.hint??-1; answer=x.answer??-1
+  caseIdx=x.c??0
   if(x.pair) focusPair=x.pair
 }
 function startDemo(){ stopCountdown(); auto=true; running=true; elapsed=0; stage=-1; last=performance.now(); tick() }
